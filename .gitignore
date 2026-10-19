@@ -8,3 +8,4 @@ android/local.properties
 android/app/build/
 android/build/
 .env*
+!.env.example

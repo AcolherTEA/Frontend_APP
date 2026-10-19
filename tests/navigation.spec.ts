@@ -1,10 +1,13 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('entrada e navegação principal', async ({ page }) => {
  await page.goto('/');
  await page.getByRole('button', { name: 'Já tenho conta', exact: true }).click();
+ await page.getByLabel('E-mail').fill('luana.m@gmail.com');
+ await page.getByLabel('Senha', { exact: true }).fill('acolher123');
  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
  await page.getByRole('button', { name: 'Continuar com Lia' }).click();
+ await page.getByRole('button', { name: /^Continuar com \d+ itens$/ }).click();
  await expect(page.getByRole('heading', { name: 'Minha semana' })).toBeVisible();
  await page.getByRole('button', { name: 'Registro', exact: true }).click();
  await expect(page.getByRole('heading', { name: 'O que aconteceu hoje?' })).toBeVisible();

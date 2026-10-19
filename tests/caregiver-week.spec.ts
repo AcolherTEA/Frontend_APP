@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('cuidador vê sua semana e a rota antiga não exibe evolução clínica', async ({ page }) => {
   await page.goto('/#evolution');

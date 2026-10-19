@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('despertares são condicionais e as respostas voltam no rascunho', async ({ page }) => {
   await page.goto('/#daily');
