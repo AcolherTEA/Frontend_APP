@@ -4,7 +4,7 @@ import { medicineTime, type ReminderKind, type ReminderPrefs, type ReminderStatu
 type Props = { prefs: ReminderPrefs; onChange: (next: ReminderPrefs) => void; status: ReminderStatus; onTest: (kind: ReminderKind) => void };
 
 const statusText: Record<ReminderStatus, string> = {
-  web: 'No navegador os lembretes são simulados. No aplicativo Android eles chegam como notificação do sistema.',
+  web: 'No navegador, o lembrete aparece no topo da tela enquanto o app está aberto. No celular, chega como notificação do sistema.',
   granted: 'Notificações permitidas neste aparelho.',
   denied: 'As notificações estão bloqueadas. Permita em Configurações do Android › Apps › Acolher-TEA › Notificações.',
 };
@@ -35,6 +35,6 @@ export default function ReminderSettings({ prefs, onChange, status, onTest }: Pr
       <button className="btn secondary" onClick={() => onTest('medicine')}>Testar lembrete de remédio</button>
     </section>
 
-    <p className="week-demo">O teste chega em cerca de 5 segundos no Android. No navegador, aparece uma notificação simulada no topo da tela.</p>
+    <p className="week-note">O teste chega em cerca de 5 segundos no celular. No navegador, ele aparece no topo da tela.</p>
   </div>;
 }

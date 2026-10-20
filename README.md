@@ -61,7 +61,7 @@ No aparelho, o app não tem o proxy `/api`: gere o build com o endereço da API,
 - Boas-vindas, criação de conta e login pela API, seleção e adição de criança. Depois de escolher a criança, a pessoa marca o que quer acompanhar (sono, crises, alimentação, terapias, outros; pode ser mais de um). O Registro diário mostra só isso, e dá para mudar em Perfil › O que acompanhar.
 - Início, registro diário e fluxos de sono, crise, comida, terapia e outros acontecimentos. O humor entra só pela notificação do celular.
 - Intercorrência clínica com tipo, momento, temperatura e observação.
-- Rede de cuidado: pai, mãe, colégio, médica e terapeuta, seleção individual ou de todos, mensagem e confirmação de aviso simulado.
+- Rede de cuidado: pai, mãe, colégio, médica e terapeuta, seleção individual ou de todos, e o aviso, que abre o WhatsApp, o SMS ou o e-mail do aparelho com a mensagem pronta.
 - Lembretes e confirmação de medicação, histórico pesquisável, seleção de anexos, resumo do dia, Minha semana, resumo factual para consulta, guia e perfil.
 
 Rotas usam hash, por exemplo `/#home`, `/#daily`, `/#contacts` e `/#profile`. Isso permite recarregar qualquer tela no navegador e no WebView.
@@ -98,9 +98,9 @@ Cada chamada leva o `X-Client-Id` da conta: `mobile-caregiver` para a família e
 
 ## Dados e integrações futuras
 
-A API ainda não tem crianças, registros, contatos nem anexos. Esses dados continuam no aparelho: `src/data.ts` reúne os contatos, registros iniciais e funções de armazenamento. Registros, nomes de crianças, seleção de contatos e confirmação de medicação usam `localStorage` com prefixo `acolher-`. São dados demonstrativos compartilhados no aparelho, não um prontuário separado por criança nem por conta. Não use dados reais de pacientes.
+A API ainda não tem crianças, registros, contatos nem anexos. Esses dados continuam no aparelho: `src/data.ts` reúne os contatos, registros iniciais e funções de armazenamento. Registros, nomes de crianças, seleção de contatos e confirmação de medicação usam `localStorage` com prefixo `acolher-`. Os contatos, as crianças iniciais (Lia e Téo), a medicação e a agenda ainda são dados de exemplo, iguais para quem usar o aparelho: não é um prontuário separado por criança nem por conta. Não use dados reais de pacientes.
 
-Chamadas, mensagens e lembretes não são enviados. Calendário, sequência de dias e datas de referência são ilustrativos. A seleção de anexos guarda somente o nome do arquivo, sem upload nem persistência do conteúdo. O guia reserva espaço para orientações da equipe e não fornece prescrição.
+**Ligar 192** abre a ligação do celular (`tel:192`). O **aviso para a rede** abre o WhatsApp, o SMS ou o e-mail com a mensagem pronta: a pessoa escolhe os contatos e envia, o app não envia nada sozinho (avisos dentro do app dependem de a API ganhar notificações). Com a escola na lista, a mensagem vai só com o essencial, sem detalhes nem observação. Os **anexos** guardam o arquivo no próprio aparelho (IndexedDB, em `src/attachments.ts`) e abrem ao tocar; não há upload. **Minha semana**, os dias seguidos e as contagens do início vêm dos registros (cada registro guarda a data; registros antigos sem data contam como de hoje). O guia reserva espaço para orientações da equipe e não fornece prescrição.
 
 Quando a API ganhar esses módulos, descreva os novos endpoints no `docs/openapi/openapi.yaml`, rode `npm run api:client` e troque as operações locais pelos hooks gerados em `src/api/generated/` (persistência por criança, upload, permissões e envio de notificações). `src/App.tsx` contém os fluxos, `src/styles.css` os tokens visuais e componentes; `capacitor.config.ts` configura o aplicativo nativo.
 
@@ -124,14 +124,14 @@ A escolha do médico substitui o que a família configurou: ambos os lados leem 
 
 ## Lembretes no celular
 
-Em Perfil › Lembretes no celular (`/#reminder-settings`) ficam dois lembretes diários: a **régua do humor** (horário editável, padrão 19:30) e o **remédio** (20:00, horário da receita demonstrativa). No Android eles são notificações locais do sistema (`@capacitor/local-notifications`); ao tocar em uma, o app abre com o popup correspondente. O Android não desenha a régua dentro da notificação: ela mostra o texto e o popup traz a régua interativa.
+Em Perfil › Lembretes no celular (`/#reminder-settings`) ficam dois lembretes diários: a **régua do humor** (horário editável, padrão 19:30) e o **remédio** (20:00, horário da receita de exemplo). No Android eles são notificações locais do sistema (`@capacitor/local-notifications`); ao tocar em uma, o app abre com o popup correspondente. O Android não desenha a régua dentro da notificação: ela mostra o texto e o popup traz a régua interativa.
 
 ```sh
 npm install
 npm run android:sync
 ```
 
-O app pede a permissão de notificação ao entrar; se for negada, a tela de lembretes explica como liberar. O botão **Testar** dispara o lembrete em cerca de 5 segundos no aparelho; no navegador ele mostra uma notificação simulada no topo da tela. Os lembretes são reagendados a cada abertura do app e a cada mudança de preferência. Sem a permissão de alarmes exatos do Android, o sistema pode atrasar o aviso alguns minutos.
+O app pede a permissão de notificação ao entrar; se for negada, a tela de lembretes explica como liberar. O botão **Testar** dispara o lembrete em cerca de 5 segundos no aparelho; no navegador ele aparece no topo da tela, com o app aberto. No popup do remédio, **Lembrar de novo em 30 minutos** agenda o mesmo lembrete para meia hora depois. Os lembretes são reagendados a cada abertura do app e a cada mudança de preferência. Sem a permissão de alarmes exatos do Android, o sistema pode atrasar o aviso alguns minutos.
 
 ## Testes de navegação
 
@@ -140,7 +140,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Os testes cobrem entrada, registro persistido, intercorrência, seleção de destinatários, crise com vários fatores e escala SETA, tipo de alimento, questionário de frequência alimentar, pergunta da semana, os popups dos lembretes, o painel do médico e a conexão com a API (`tests/auth.spec.ts`: cadastro, aceite LGPD, erros, Google, sair e rotas protegidas). `tests/doctor.spec.ts` roda em viewport de computador, diferente dos outros arquivos. A configuração inicia o Vite automaticamente.
+Os testes cobrem entrada, registro persistido, intercorrência, seleção de destinatários, crise com vários fatores e escala SETA, tipo de alimento, questionário de frequência alimentar, pergunta da semana, os popups dos lembretes, o painel do médico e a conexão com a API (`tests/auth.spec.ts`: cadastro, aceite LGPD, erros, Google, sair e rotas protegidas). `tests/real-app.spec.ts` confere que nenhuma tela se apresenta como demonstração e cobre a ligação 192, o anexo guardado no aparelho, o lembrete de 30 minutos e as contagens reais. `tests/doctor.spec.ts` roda em viewport de computador, diferente dos outros arquivos. A configuração inicia o Vite automaticamente.
 
 Os testes não precisam da API: `tests/fixtures.ts` entra com sessões de teste e responde as rotas `/api/v1/**`. Importe `test` e `expect` de `./fixtures`, não de `@playwright/test`. Para um teste sem sessão, use `test.use({ signedIn: false })`.
 

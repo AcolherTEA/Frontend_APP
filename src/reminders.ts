@@ -2,7 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
 // Lembretes no celular. No Android são notificações locais do sistema; tocar em uma abre o app já com o popup
-// correspondente (régua do humor ou lembrete de remédio). No navegador o App só simula a notificação.
+// correspondente (régua do humor ou lembrete de remédio). No navegador, o App mostra o aviso no topo da tela.
 export type ReminderKind = 'mood' | 'medicine';
 export type ReminderStatus = 'web' | 'granted' | 'denied';
 export type ReminderPrefs = { mood: { on: boolean; time: string }; medicine: { on: boolean } };
@@ -11,7 +11,7 @@ export const defaultReminderPrefs: ReminderPrefs = { mood: { on: true, time: '19
 export const medicineTime = '20:00';
 
 const channelId = 'acolher-lembretes';
-const ids = { mood: 101, medicine: 102, test: 199 };
+const ids = { mood: 101, medicine: 102, later: 198, test: 199 };
 const validTime = (time: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
 
 export const canUseNative = () => Capacitor.isNativePlatform();
@@ -55,19 +55,24 @@ export async function syncReminders(prefs: ReminderPrefs, childName: string): Pr
   }
 }
 
-// Dispara o lembrete em 5 segundos para conferir, no próprio aparelho, como a notificação aparece.
-export async function scheduleTestReminder(kind: ReminderKind, childName: string): Promise<ReminderStatus> {
+async function scheduleOnce(id: number, kind: ReminderKind, childName: string, at: Date): Promise<ReminderStatus> {
   if (!canUseNative()) return 'web';
   try {
     const status = await ensurePermission();
     if (status !== 'granted') return status;
     await ensureChannel();
-    await LocalNotifications.schedule({ notifications: [{ id: ids.test, channelId, schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true }, extra: { kind }, ...reminderContent(kind, childName) }] });
+    await LocalNotifications.schedule({ notifications: [{ id, channelId, schedule: { at, allowWhileIdle: true }, extra: { kind }, ...reminderContent(kind, childName) }] });
     return 'granted';
   } catch {
     return 'denied';
   }
 }
+
+// Dispara o lembrete em 5 segundos para conferir, no próprio aparelho, como a notificação aparece.
+export const scheduleTestReminder = (kind: ReminderKind, childName: string) => scheduleOnce(ids.test, kind, childName, new Date(Date.now() + 5000));
+
+// "Lembrar de novo": repete o lembrete daqui a alguns minutos.
+export const scheduleReminderLater = (kind: ReminderKind, childName: string, minutes: number) => scheduleOnce(ids.later, kind, childName, new Date(Date.now() + minutes * 60000));
 
 // Chama o handler quando a pessoa toca na notificação (com o app aberto, em segundo plano ou fechado).
 export function onReminderOpened(handler: (kind: ReminderKind) => void): () => void {

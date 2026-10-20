@@ -23,6 +23,8 @@ export const test = base.extend<{ signedIn: boolean }>({
  signedIn: [true, { option: true }],
  page: async ({ page, signedIn }, use) => {
   await page.route('**/api/v1/**', fakeApi);
+  // O aviso para a rede abre o WhatsApp numa nova aba: responde aqui, sem sair para a internet.
+  await page.context().route('https://wa.me/**', route => route.fulfill({ contentType: 'text/html', body: '<title>WhatsApp</title>' }));
   // Uma vez por aba: assim sair da conta e recarregar continua deslogado.
   // Mesmo formato que o persist do zustand grava (src/stores/useAuthUserStore.ts).
   if (signedIn) await page.addInitScript(state => {
