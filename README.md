@@ -29,7 +29,7 @@ npm install
 npm run dev
 ```
 
-Abra o endereço exibido pelo Vite. Em celular na mesma rede, use o IP do computador e a porta 5173. A interface ocupa a tela do celular; no computador, aparece em uma apresentação de aplicativo.
+Abra o endereço exibido pelo Vite. Em celular na mesma rede, use o IP do computador e a porta 5173. O app ocupa a tela inteira do celular e respeita as áreas seguras do aparelho (barra de status, notch). No computador, aparece numa coluna com a largura de um celular, no meio da tela.
 
 ```sh
 npm run build
@@ -115,7 +115,7 @@ Quando a API ganhar esses módulos, descreva os novos endpoints no `docs/openapi
 
 ## Painel do médico
 
-Uma tela separada para computador, sem a moldura de celular: o médico escolhe o que a família deve acompanhar em cada paciente. Acesse por **Sou profissional de saúde**, na tela de boas-vindas, ou direto em `/#doctor`. É preciso entrar com uma conta de médico da API (`/#doctor-login`; quem não tem conta usa **Criar conta de profissional**).
+Uma tela separada para computador, com layout próprio de painel: o médico escolhe o que a família deve acompanhar em cada paciente. Acesse por **Sou profissional de saúde**, na tela de boas-vindas, ou direto em `/#doctor`. É preciso entrar com uma conta de médico da API (`/#doctor-login`; quem não tem conta usa **Criar conta de profissional**).
 
 - `/#doctor`: lista de pacientes (a mesma lista de crianças do app da família), com um resumo do que já está configurado. O campo de busca acima da lista filtra pelo nome, sem diferenciar maiúsculas nem acentos.
 - `/#doctor/<nome>`: visão geral com contagens factuais do que foi registrado (sem interpretação clínica) e a escolha do que acompanhar — Sono, Crises, Alimentação, Terapias, Outros acontecimentos. É preciso manter pelo menos um marcado.
