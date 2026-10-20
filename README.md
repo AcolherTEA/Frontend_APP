@@ -38,23 +38,28 @@ npm run preview
 
 ## Android
 
-A pasta `android/` contém o projeto nativo gerado pelo Capacitor.
+O app Android é a pasta `android/`: um projeto nativo (Capacitor 7, pacote `br.com.acolhertea.app`, Android 6 a 15) que carrega as mesmas telas de `src/`. As telas compiladas entram no projeto Android com `npm run android:sync` e não ficam no git.
 
-```sh
-npm run android:sync
-npm run android:open
-```
+### Baixar o APK pronto (GitHub)
 
-No Android Studio, aguarde o Gradle sincronizar, escolha um aparelho ou emulador e execute **Run**. Para gerar um APK de desenvolvimento, use **Build > Generate App Bundles or APKs > Generate APKs**, ou, no Windows com SDK e JDK configurados:
+A cada push na `main`, o GitHub Actions (`.github/workflows/android-apk.yml`) gera o APK de teste e publica em **Releases › Acolher-TEA Android (teste)** (tag `android-latest`). Ele também fica como artefato em cada execução da aba **Actions**. Para instalar, baixe o `acolher-tea-debug.apk` no celular e permita instalar apps dessa fonte.
+
+O app precisa saber onde está a API, porque no celular não existe o proxy `/api` do site. O padrão é `http://10.0.2.2:8080`, que é a API do computador vista pelo emulador. Para um celular de verdade, crie a variável `VITE_API_URL` em **Settings › Secrets and variables › Actions › Variables** com o endereço da API (o IP do computador na mesma rede, ex. `http://192.168.0.10:8080`, ou a API publicada) e rode o workflow de novo.
+
+### Gerar o APK no computador
+
+Precisa do JDK 21 e do Android SDK (plataforma 35 e build-tools 34), que o Android Studio instala, ou das ferramentas de linha de comando do SDK em `%LOCALAPPDATA%\Android\Sdk`.
 
 ```powershell
+$env:VITE_API_URL = 'http://10.0.2.2:8080'   # emulador; celular: http://IP-do-computador:8080
+npm run android:sync
 cd android
 .\gradlew.bat assembleDebug
 ```
 
-O APK ficará em `android/app/build/outputs/apk/debug/app-debug.apk`. Capacitor 7 requer Android Studio com JDK 21 e SDK Android 35. Após editar o frontend, execute `npm run android:sync` novamente. Não há APK assinado para publicação nem credenciais neste projeto.
+O APK fica em `android/app/build/outputs/apk/debug/app-debug.apk`. Com o Android Studio, `npm run android:open` abre o projeto e **Run** instala no emulador ou no celular.
 
-No aparelho, o app não tem o proxy `/api`: gere o build com o endereço da API, por exemplo `VITE_API_URL=http://10.0.2.2:8080` (emulador) ou o IP do computador na rede. O compose já libera no CORS as origens do WebView do Capacitor. Ainda não foi testado no Android: com a API em `http://`, o WebView (que roda em `https://localhost`) pode bloquear a chamada, e aí é preciso servir a API por HTTPS ou liberar conteúdo misto e tráfego sem TLS no projeto nativo.
+O APK de teste (debug) aceita a API em `http://`, sem TLS. O de produção (release) não aceita: ele precisa da API em `https`. O compose já libera no CORS as origens do app (`https://localhost`). Não há chave de assinatura para a Play Store neste projeto.
 
 ## Navegação
 
