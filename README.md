@@ -1,3 +1,5 @@
+> **Papéis no monorepo:** o app do **cuidador** em produção é o Expo [`Mobile_Caregiver`](../Mobile_Caregiver) (API real de pacientes, diário, medicação, convites). Este `Frontend_APP` (Vite + Capacitor) é **demo / referência visual** com auth real, mas **crianças e desfechos em `localStorage`** — não use como cliente de produção para paciente/convite. Convites do backend apontam para deep link `acolhertea://signup` (Mobile), não para este Vite.
+
 # Acolher-TEA
 
 Frontend navegável para Android, inspirado nas telas de referência. React 19, TypeScript, Tailwind CSS 4, Vite e Capacitor 7. Conta, login e sessão usam a API do repositório [AcolherTEA/Backend_Server](https://github.com/AcolherTEA/Backend_Server) (Spring Boot, PostgreSQL e Redis).
